@@ -1,23 +1,45 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OUTLINE</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06182c"><title>OUTLINE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Pirata+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"></head><body>
 <canvas id="sea"></canvas>
-<div id="gate"><i class="fa-solid fa-dharmachakra wheel"></i><h1>OUTLINE</h1><small id="gs">MENGANGKAT JANGKAR...</small><div class="bar"><i id="gb"></i></div><small>tap 2x buat skip</small></div>
+<div id="gate"><div class="gc"><div class="rg"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="fa-solid fa-dharmachakra wh"></i></div><div class="gt"></div><div class="gs" id="gs">MENGANGKAT JANGKAR</div><div class="gbar"><i id="gb"></i></div><div class="gp" id="gp">0%</div><small class="gh">tap 2x untuk skip</small></div></div>
 <div id="app">
-<header><button id="menu" aria-label="Menu"><i class="fa-solid fa-anchor"></i></button><h1>OUTLINE</h1><span id="hb"></span></header>
+<header id="top" class="glass"><button class="ib" id="menu" aria-label="Menu"><i class="fa-solid fa-bars-staggered"></i></button><div class="logo" id="logo"><i class="fa-solid fa-ship"></i><span>OUTLINE</span></div><button class="pill" id="hb">Masuk</button></header>
 <main>
-<section class="tab on" id="home"><div class="hero"><h2 id="ht"></h2><p>Tempat nongkrong, bagi file, dan ngoding bareng.</p></div>
-<div class="mq"><div id="mq"></div></div>
+<section class="tab on" id="home">
+<div class="card" id="ann" style="display:none"></div>
+<div class="hero glass"><i class="orb o1"></i><i class="orb o2"></i><small class="eyebrow">KOMUNITAS BAJAK LAUT DIGITAL</small><h2 id="ht"></h2><div class="tag">Tempat <b id="hw" class="sw">Nongkrong.</b></div><p>Chat, bagi file, ngoding bareng, dan tanya AI dalam satu kapal.</p><div class="row cta"><button class="btn" data-go="chat"><i class="fa-solid fa-comments"></i> Mulai chat</button><button class="btn o" data-go="ai"><i class="fa-solid fa-wand-magic-sparkles"></i> Tanya AI</button></div></div>
+<div class="mq glass"><div id="mq"></div></div>
 <div class="stats"><div class="card"><b id="s1">0</b>Kru</div><div class="card"><b id="s2">0</b>Chat</div><div class="card"><b id="s3">0</b>Post</div></div>
-<div class="card"><h3>Tarik layar ke bawah dari atas</h3><p style="color:var(--mu)">Menu samping: tools, share APK/file, prompt, saran, donasi, struktur.</p></div></section>
-<section class="tab" id="chat"><div class="row" id="rooms"></div><div class="msgs" id="cm"></div><div id="rp" class="card" style="display:none;padding:6px 10px;margin-bottom:6px"></div><div class="row"><button class="btn o" id="ca" aria-label="Lampiran"><i class="fa-solid fa-paperclip"></i></button><button class="btn o" id="ck" aria-label="Stiker"><i class="fa-solid fa-note-sticky"></i></button><button class="btn o" id="cr" aria-label="Pesan suara"><i class="fa-solid fa-microphone"></i></button><input id="ci" maxlength="500" placeholder="Tulis pesan..."><button class="btn" id="cs" aria-label="Kirim"><i class="fa-solid fa-paper-plane"></i></button><button class="btn o" id="cv" aria-label="Voice"><i class="fa-solid fa-headset"></i></button></div><input type="file" id="fi" hidden></section>
-<section class="tab" id="social"><div class="card"><textarea id="pt" maxlength="500" rows="2" placeholder="Lagi mikirin apa?"></textarea><div class="row"><input type="file" id="pf" accept="image/*"><button class="btn" id="pp">Post</button></div></div><div id="pl"></div></section>
-<section class="tab" id="ai"><div class="msgs" id="am"></div><div class="row"><input id="ai_i" placeholder="Tanya apa aja..."><button class="btn" id="as"><i class="fa-solid fa-paper-plane"></i></button></div></section>
+<div class="sec">Jelajahi</div>
+<div class="grid">
+<button class="fc glass" data-go="chat"><i class="fa-solid fa-comments"></i><b>Chat</b><small>Publik, grup, VN, media</small></button>
+<button class="fc glass" data-go="social"><i class="fa-solid fa-hashtag"></i><b>Social</b><small>Posting ala timeline</small></button>
+<button class="fc glass" data-go="ai"><i class="fa-solid fa-wand-magic-sparkles"></i><b>AI</b><small>Ngobrol dan coding</small></button>
+<button class="fc glass" data-go="tools"><i class="fa-solid fa-screwdriver-wrench"></i><b>Tools</b><small>Downloader video/foto</small></button>
+<button class="fc glass" data-go="apk"><i class="fa-solid fa-box-archive"></i><b>Share File</b><small>APK dan file kru</small></button>
+<button class="fc glass" data-go="prompt"><i class="fa-solid fa-scroll"></i><b>Prompt</b><small>Kumpulan prompt AI</small></button>
+</div>
+<div class="sec">Lagi rame</div><div class="lst glass" id="hf"><div class="empty">Memuat...</div></div>
+<div class="sec">Baru dibagikan</div><div class="lst glass" id="hs"><div class="empty">Memuat...</div></div>
+<div class="sec">Kru kapal</div><div class="crew" id="hk"></div>
+<div class="sec">Catatan update</div>
+<div class="lst glass"><div class="cl"><b>v1.2</b><span>Tampilan baru, sidebar, home lebih rame, dashboard admin.</span></div><div class="cl"><b>v1.1</b><span>Grup chat, VN, foto dan video 1x lihat, stiker.</span></div><div class="cl"><b>v1.0</b><span>Rilis pertama: chat, social, AI, tools.</span></div></div>
+<p class="foot">OUTLINE &middot; dibuat dengan angin laut</p>
+</section>
+<section class="tab" id="chat"><div class="row" id="rooms"></div><div class="msgs" id="cm"></div><div id="rp" class="card" style="display:none;padding:6px 10px;margin-bottom:6px"></div><div class="row comp glass"><button class="ib" id="ca" aria-label="Lampiran"><i class="fa-solid fa-paperclip"></i></button><button class="ib" id="ck" aria-label="Stiker"><i class="fa-solid fa-note-sticky"></i></button><button class="ib" id="cr" aria-label="Pesan suara"><i class="fa-solid fa-microphone"></i></button><input id="ci" maxlength="500" placeholder="Tulis pesan..."><button class="btn" id="cs" aria-label="Kirim"><i class="fa-solid fa-paper-plane"></i></button><button class="ib" id="cv" aria-label="Voice"><i class="fa-solid fa-headset"></i></button></div><input type="file" id="fi" hidden></section>
+<section class="tab" id="social"><div class="card"><textarea id="pt" maxlength="500" rows="2" placeholder="Lagi mikirin apa?"></textarea><div class="row" style="margin:0"><label class="ib wide" aria-label="Gambar"><i class="fa-solid fa-image"></i><input type="file" id="pf" accept="image/*" hidden></label><span style="flex:1"></span><button class="btn" id="pp">Post</button></div></div><div id="pl"></div></section>
+<section class="tab" id="ai"><div class="aimsgs" id="am"></div><div class="row comp glass"><input id="ai_i" placeholder="Tanya apa aja..."><button class="btn" id="as" aria-label="Kirim"><i class="fa-solid fa-arrow-up"></i></button></div></section>
 <section class="tab" id="profil"></section>
 </main>
-<nav id="nav"><button data-t="home" class="on"><i class="fa-solid fa-house"></i>Home</button><button data-t="chat"><i class="fa-solid fa-comments"></i>Chat</button><button data-t="social"><i class="fa-solid fa-hashtag"></i>Social</button><button data-t="ai"><i class="fa-solid fa-wand-magic-sparkles"></i>AI</button><button data-t="profil"><i class="fa-solid fa-user"></i>Profil</button></nav></div>
-<div id="side"></div><div id="sheet"></div>
-<div id="maint"><i class="fa-solid fa-dharmachakra"></i><h2 id="mt">Lagi maintenance</h2><p id="mm"></p><button class="btn" id="mx" style="display:none">Tutup preview</button></div>
+<nav id="nav" class="glass"><i class="ind"></i><button data-t="home" class="on"><i class="fa-solid fa-house"></i>Home</button><button data-t="chat"><i class="fa-solid fa-comments"></i>Chat</button><button data-t="social"><i class="fa-solid fa-hashtag"></i>Social</button><button data-t="ai"><i class="fa-solid fa-wand-magic-sparkles"></i>AI</button><button data-t="profil"><i class="fa-solid fa-user"></i>Profil</button></nav>
+</div>
+<aside id="drawer"><div id="dbk"></div><div id="dp" class="glass"></div></aside>
+<div id="sheet"></div>
+<div id="maint"><div class="mc glass"><i class="fa-solid fa-dharmachakra"></i><h2 id="mt">Lagi maintenance</h2><p id="mm"></p><button class="btn" id="mx" style="display:none">Tutup preview</button></div></div>
+<script src="js/ui.js"></script>
+<script src="js/config.js"></script><script src="/api/config"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script><script src="js/sea.js"></script><script src="js/app.js"></script></body></html>
+<script src="js/app.js"></script></body></html>
