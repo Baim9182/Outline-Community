@@ -1,0 +1,26 @@
+create table profiles(id uuid primary key references auth.users on delete cascade,username text unique not null,bio text default '',role text not null default 'user',created_at timestamptz default now());
+create table messages(id bigserial primary key,user_id uuid references profiles(id) on delete cascade,body text not null check(length(body)<=500),created_at timestamptz default now());
+create table posts(id bigserial primary key,user_id uuid references profiles(id) on delete cascade,body text check(length(body)<=500),img text,created_at timestamptz default now());
+create table shares(id bigserial primary key,user_id uuid references profiles(id) on delete cascade,kind text not null,title text not null,url text,body text,created_at timestamptz default now());
+create table suggestions(id bigserial primary key,user_id uuid,body text not null,created_at timestamptz default now());
+create table settings(id int primary key,maintenance boolean default false,message text default 'Lagi dirapihin bentar ya, balik lagi nanti.');
+insert into settings(id) values(1);
+create function is_staff() returns boolean language sql security definer as $$select exists(select 1 from profiles where id=auth.uid() and role in('founder','developer','admin'))$$;
+create function my_role() returns text language sql security definer as $$select role from profiles where id=auth.uid()$$;
+create function new_user() returns trigger language plpgsql security definer as $$begin insert into profiles(id,username) values(new.id,lower(new.raw_user_meta_data->>'username'));return new;end$$;
+create trigger on_signup after insert on auth.users for each row execute function new_user();
+alter table profiles enable row level security;alter table messages enable row level security;alter table posts enable row level security;alter table shares enable row level security;alter table suggestions enable row level security;alter table settings enable row level security;
+create policy p_r on profiles for select using(true);
+create policy p_u on profiles for update using(auth.uid()=id) with check(auth.uid()=id and role=my_role());
+create policy p_a on profiles for update using(is_staff()) with check(role<>'founder' or my_role()='founder');
+create policy m_r on messages for select using(true);create policy m_i on messages for insert with check(auth.uid()=user_id);create policy m_d on messages for delete using(auth.uid()=user_id or is_staff());
+create policy o_r on posts for select using(true);create policy o_i on posts for insert with check(auth.uid()=user_id);create policy o_d on posts for delete using(auth.uid()=user_id or is_staff());
+create policy s_r on shares for select using(true);create policy s_i on shares for insert with check(auth.uid()=user_id);create policy s_d on shares for delete using(auth.uid()=user_id or is_staff());
+create policy g_i on suggestions for insert with check(true);create policy g_r on suggestions for select using(is_staff());
+create policy t_r on settings for select using(true);create policy t_u on settings for update using(is_staff());
+alter publication supabase_realtime add table messages,posts;
+insert into storage.buckets(id,name,public) values('files','files',true);
+create policy f_r on storage.objects for select using(bucket_id='files');
+create policy f_i on storage.objects for insert with check(bucket_id='files' and auth.uid() is not null);
+-- JADIKAN FOUNDER: daftar dulu lewat web dengan username kamu, lalu jalankan:
+-- update profiles set role='founder' where username='wthf_b6';

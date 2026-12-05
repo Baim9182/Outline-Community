@@ -1,0 +1,1 @@
+window.CFG={url:'ISI_SUPABASE_URL',anon:'ISI_SUPABASE_ANON_KEY'};

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OUTLINE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<canvas id="sea"></canvas>
+<div id="gate"><i class="fa-solid fa-dharmachakra wheel"></i><h1>OUTLINE</h1><small id="gs">MENGANGKAT JANGKAR...</small><div class="bar"><i id="gb"></i></div><small>tap 2x buat skip</small></div>
+<div id="app">
+<header><button id="menu" aria-label="Menu"><i class="fa-solid fa-anchor"></i></button><h1>OUTLINE</h1><span id="hb"></span></header>
+<main>
+<section class="tab on" id="home"><div class="hero"><h2 id="ht"></h2><p>Tempat nongkrong, bagi file, dan ngoding bareng.</p></div>
+<div class="mq"><div id="mq"></div></div>
+<div class="stats"><div class="card"><b id="s1">0</b>Kru</div><div class="card"><b id="s2">0</b>Chat</div><div class="card"><b id="s3">0</b>Post</div></div>
+<div class="card"><h3>Tarik layar ke bawah dari atas</h3><p style="color:var(--mu)">Menu samping: tools, share APK/file, prompt, saran, donasi, struktur.</p></div></section>
+<section class="tab" id="chat"><div class="row" id="rooms"></div><div class="msgs" id="cm"></div><div id="rp" class="card" style="display:none;padding:6px 10px;margin-bottom:6px"></div><div class="row"><button class="btn o" id="ca" aria-label="Lampiran"><i class="fa-solid fa-paperclip"></i></button><button class="btn o" id="ck" aria-label="Stiker"><i class="fa-solid fa-note-sticky"></i></button><button class="btn o" id="cr" aria-label="Pesan suara"><i class="fa-solid fa-microphone"></i></button><input id="ci" maxlength="500" placeholder="Tulis pesan..."><button class="btn" id="cs" aria-label="Kirim"><i class="fa-solid fa-paper-plane"></i></button><button class="btn o" id="cv" aria-label="Voice"><i class="fa-solid fa-headset"></i></button></div><input type="file" id="fi" hidden></section>
+<section class="tab" id="social"><div class="card"><textarea id="pt" maxlength="500" rows="2" placeholder="Lagi mikirin apa?"></textarea><div class="row"><input type="file" id="pf" accept="image/*"><button class="btn" id="pp">Post</button></div></div><div id="pl"></div></section>
+<section class="tab" id="ai"><div class="msgs" id="am"></div><div class="row"><input id="ai_i" placeholder="Tanya apa aja..."><button class="btn" id="as"><i class="fa-solid fa-paper-plane"></i></button></div></section>
+<section class="tab" id="profil"></section>
+</main>
+<nav id="nav"><button data-t="home" class="on"><i class="fa-solid fa-house"></i>Home</button><button data-t="chat"><i class="fa-solid fa-comments"></i>Chat</button><button data-t="social"><i class="fa-solid fa-hashtag"></i>Social</button><button data-t="ai"><i class="fa-solid fa-wand-magic-sparkles"></i>AI</button><button data-t="profil"><i class="fa-solid fa-user"></i>Profil</button></nav></div>
+<div id="side"></div><div id="sheet"></div>
+<div id="maint"><i class="fa-solid fa-dharmachakra"></i><h2 id="mt">Lagi maintenance</h2><p id="mm"></p><button class="btn" id="mx" style="display:none">Tutup preview</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script><script src="js/sea.js"></script><script src="js/app.js"></script></body></html>
