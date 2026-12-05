@@ -1,4 +1,4 @@
-const P=[['GROQ_API_KEY','https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],['OPENAI_API_KEY','https://api.openai.com/v1/chat/completions','gpt-4o-mini'],['OPENROUTER_API_KEY','https://openrouter.ai/api/v1/chat/completions','meta-llama/llama-3.3-70b-instruct:free']];
+const P=[['GROQ_API_KEY','https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],['GEMINI_API_KEY','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-2.0-flash'],['OPENROUTER_API_KEY','https://openrouter.ai/api/v1/chat/completions','meta-llama/llama-3.3-70b-instruct:free'],['OPENAI_API_KEY','https://api.openai.com/v1/chat/completions','gpt-4o-mini']];
 const hits={};
 module.exports=async(req,res)=>{
  if(req.method!=='POST')return res.status(405).end();

@@ -1,0 +1,1 @@
+module.exports=(req,res)=>{res.setHeader('Content-Type','application/javascript; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end('window.CFG='+JSON.stringify({url:process.env.SUPABASE_URL||'',anon:process.env.SUPABASE_ANON_KEY||''})+';')};
