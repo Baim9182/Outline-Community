@@ -47,7 +47,7 @@ const bg=x.createLinearGradient(0,hz-40*D,0,hz+30*D);bg.addColorStop(0,'rgba(190
 const wg=x.createLinearGradient(0,hz,0,H);wg.addColorStop(0,P.sea[0]);wg.addColorStop(1,P.sea[1]);x.fillStyle=wg;x.fillRect(0,hz,W,H-hz);
 const bx=((t*7+300)%(innerWidth+300)-150)*D;ship(bx,hz-2*D+wy(0,bx,t)*.5,.34*D,t+2,0,.75);
 layer(0,t,P,true);
-const sc=Math.min(H*.25,W*.5)/108,sx2=((t*16)%(innerWidth+360)-180)*D,sy=hz+wy(1,sx2,t)-4*sc,tilt=Math.atan2(wy(1,sx2+30*D,t)-wy(1,sx2-30*D,t),60*D)*.8;
+const sc=Math.min(H*.17,W*.34)/108,sx2=((t*16)%(innerWidth+360)-180)*D,sy=hz+wy(1,sx2,t)-4*sc,tilt=Math.atan2(wy(1,sx2+30*D,t)-wy(1,sx2-30*D,t),60*D)*.8;
 ship(sx2,sy,sc,t,tilt,1);
 layer(1,t,P,true);layer(2,t,P,true);layer(3,t,P,false);
 if(night){const mx=W*.78;for(let i=0;i<15;i++){const y=hz+i*(H-hz)/20,wd=(40-i*1.8)*D,al=.34*(1-i/15);x.fillStyle='rgba(255,236,170,'+al+')';x.fillRect(mx-wd/2+Math.sin(t*2+i)*8*D,y,wd,2*D)}}

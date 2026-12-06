@@ -1,4 +1,9 @@
-if(!window.supabase||!/^https?:\/\//.test((window.CFG||{}).url||'')||!(window.CFG||{}).anon){document.body.insertAdjacentHTML('beforeend','<div class="cfgerr">Supabase belum terhubung. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di Vercel (Settings, Environment Variables), lalu Redeploy.</div>');throw new Error('CFG kosong')}
+(function(){const C=window.CFG=window.CFG||{};try{const L=JSON.parse(localStorage.getItem('outline_cfg')||'{}');if(!/^https?:\/\//.test(C.url||'')&&L.url){C.url=L.url;C.anon=L.anon}}catch(e){}})();
+if(!window.supabase||!/^https?:\/\//.test((window.CFG||{}).url||'')||!(window.CFG||{}).anon){
+document.body.insertAdjacentHTML('beforeend','<div class="cfgerr"><b>Supabase belum terhubung</b><p id="cfgd" style="margin:6px 0;font-weight:500">Memeriksa server...</p><p style="font-weight:500;margin-bottom:8px">Cara cepat: tempel di sini lalu Simpan.</p><input id="cfu" placeholder="Project URL (https://xxxx.supabase.co)"><input id="cfk" placeholder="anon public key"><button class="btn" id="cfs">Simpan dan muat ulang</button></div>');
+fetch('/api/config?check=1').then(r=>r.json()).then(j=>{document.getElementById('cfgd').textContent='Terbaca di server Vercel: URL '+(j.url?'ADA':'KOSONG')+', ANON KEY '+(j.anon?'ADA':'KOSONG')+', SERVICE KEY '+(j.service?'ADA':'KOSONG')+'. '+((j.url&&j.anon)?'Variabel ada, coba Redeploy lalu refresh (hard refresh).':'Isi di Vercel > Settings > Environment Variables (centang Production), lalu Redeploy. File .env di GitHub tidak dibaca Vercel.')}).catch(()=>{document.getElementById('cfgd').textContent='Endpoint /api/config tidak terjangkau (folder api belum ikut ter-upload?).'});
+document.getElementById('cfs').onclick=()=>{const c=s=>String(s||'').trim().replace(/^["\x27]+|["\x27]+$/g,'').trim();let u=c(document.getElementById('cfu').value).replace(/\/+$/,'').replace(/\/(rest|auth|storage)\/v1.*$/i,''),k=c(document.getElementById('cfk').value);if(u&&!/^https?:/i.test(u))u='https://'+u;if(!/^https:\/\/.+\..+/.test(u)||k.length<20)return alert('URL atau key belum benar');localStorage.setItem('outline_cfg',JSON.stringify({url:u,anon:k}));location.reload()};
+throw new Error('CFG kosong')}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=supabase.createClient(CFG.url,CFG.anon);
@@ -6,6 +11,9 @@ const RL={founder:['fa-crown','#ffd24a'],developer:['fa-code','#4fc3f7'],admin:[
 const STAFF=['founder','developer','admin','staff'],ADM=['founder','developer','admin'];
 let me=null,prof=null,ai=[],vc=null,FL={};
 const dn=p=>p?(p.display_name||p.username):'?';
+const lk=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const FNT={sora:"'Sora'",pirata:"'Pirata One'",cinzel:"'Cinzel'",bungee:"'Bungee'",caveat:"'Caveat'",orbitron:"'Orbitron'"},FXS=['gold','neon','fire','rainbow','ice'];
+const nmh=p=>{const f=p&&FNT[p.name_font],x=p&&FXS.includes(p.name_fx)?p.name_fx:'';return `<span class="${x?'fx-'+x:''}" ${f?`style="font-family:${f},sans-serif"`:''}>${esc(dn(p))}</span>`};
 const bdg=r=>RL[r]?` <i class="fa-solid ${RL[r][0]}" style="color:${RL[r][1]}" title="${r}"></i>`:'';
 const tm=d=>new Date(d).toTimeString().slice(0,5);
 const say=t=>{const e=document.createElement('div');e.textContent=t;e.className='toast';document.body.appendChild(e);setTimeout(()=>e.remove(),2800)};
@@ -63,23 +71,23 @@ $('#lo').onclick=async()=>{await sb.auth.signOut();await loadMe();renderProfil()
 
 /* chat */
 let room=null,groups=[],rp=null,rec=null;const MSG={},seen=JSON.parse(localStorage.getItem('seen1')||'[]');
-const SEL='*,profiles(username,display_name,role)';
+const SEL='*,profiles(username,display_name,role,name_font,name_fx)';
 const STK=[['gg','GG','fa-gamepad'],['mantap','MANTAP','fa-thumbs-up'],['siap','SIAP','fa-anchor'],['wkwk','WKWK','fa-face-laugh'],['semangat','SEMANGAT','fa-fire'],['oke','OKE','fa-circle-check'],['makasih','MAKASIH','fa-heart'],['mabar','MABAR','fa-people-group'],['keren','KEREN','fa-crown'],['awas','AWAS','fa-skull-crossbones'],['sedih','SEDIH','fa-face-sad-tear'],['bye','BYE','fa-hand']];
 const stkEl=k=>{const s=STK.find(x=>x[0]===k)||STK[0];return `<div class="stk"><i class="fa-solid ${s[2]}"></i><span>${s[1]}</span></div>`};
 const KL={image:'Foto',video:'Video',audio:'VN',sticker:'Stiker'};
-const msgEl=m=>{MSG[m.id]=m;const mine=me&&m.user_id===me.id,can=me&&(mine||(prof&&ADM.includes(prof.role)));let c='';
+let msgEl=m=>{MSG[m.id]=m;const mine=me&&m.user_id===me.id,can=me&&(mine||(prof&&ADM.includes(prof.role)));let c='';
 if(m.kind==='sticker')c=stkEl(m.body);
 else if(m.once)c=mine?`<small>${KL[m.kind]} 1x lihat terkirim</small>`:(seen.includes(m.id)?'<small>Sudah dibuka</small>':`<button class="btn o" data-o="${m.id}" data-k="${m.kind}" style="margin-top:4px">Buka ${KL[m.kind]} (1x lihat)</button>`);
 else if(m.kind==='image')c=`<img src="${esc(m.media_url)}" class="mi" data-z="${esc(m.media_url)}" loading="lazy" alt="">`;
 else if(m.kind==='video')c=`<video src="${esc(m.media_url)}" controls preload="metadata" class="mi"></video>`;
 else if(m.kind==='audio')c=`<audio src="${esc(m.media_url)}" controls preload="metadata" style="width:220px;max-width:100%;margin-top:4px"></audio>`;
-return `<div class="m ${mine?'me':''}" data-id="${m.id}"><b>${esc(dn(m.profiles))}</b>${bdg(m.profiles&&m.profiles.role)}<small>${tm(m.created_at)}</small>${can?`<i class="fa-solid fa-trash" data-x="${m.id}" style="float:right;opacity:.6;padding:2px 4px"></i>`:''}${m.reply?`<div class="rq">${esc(m.reply.n)}: ${esc(m.reply.t)}</div>`:''}${c}${m.body&&m.kind!=='sticker'?`<div>${esc(m.body)}</div>`:''}</div>`};
+return `<div class="m ${mine?'me':''}" data-id="${m.id}"><b class="nm" data-u="${m.user_id}">${nmh(m.profiles)}</b>${bdg(m.profiles&&m.profiles.role)}<small>${tm(m.created_at)}</small>${can?`<i class="fa-solid fa-trash" data-x="${m.id}" style="float:right;opacity:.6;padding:2px 4px"></i>`:''}${m.reply?`<div class="rq">${esc(m.reply.n)}: ${esc(m.reply.t)}</div>`:''}${c}${m.body&&m.kind!=='sticker'?`<div>${lk(m.body)}</div>`:''}</div>`};
 function addMsg(m){if($('#cm [data-id="'+m.id+'"]'))return;const c=$('#cm');c.insertAdjacentHTML('beforeend',msgEl(m));c.scrollTop=1e9}
-async function loadChat(){let q=sb.from('messages').select(SEL);q=room?q.eq('room_id',room):q.is('room_id',null);const{data}=await q.order('id',{ascending:false}).limit(50);$('#cm').innerHTML=(data||[]).reverse().map(msgEl).join('');$('#cm').scrollTop=1e9}
-async function loadGroups(){groups=me?((await sb.from('group_members').select('groups(id,name,owner)').eq('user_id',me.id)).data||[]).map(x=>x.groups).filter(Boolean):[];if(room&&!groups.find(g=>g.id===room))room=null;renderRooms()}
-function renderRooms(){$('#rooms').innerHTML=`<button class="btn ${room===null?'':'o'}" data-r="">Publik</button>`+groups.map(g=>`<button class="btn ${room===g.id?'':'o'}" data-r="${g.id}">${esc(g.name)}</button>`).join('')+`<button class="btn o" data-r="new">+ Grup</button>`+(room?`<button class="btn o" data-r="info"><i class="fa-solid fa-gear"></i></button>`:'')}
-$('#rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.r;if(r==='new')return newGroup();if(r==='info')return groupInfo();room=r?+r:null;renderRooms();loadChat()};
-async function sendMsg(o){if(needLogin())return;const row=Object.assign({user_id:me.id,body:'',kind:'text',room_id:room},o);if(rp)row.reply={n:rp.n,t:rp.t};
+async function loadChat(){let q=sb.from('messages').select(SEL);q=room==='staff'?q.eq('staff_only',true):room?q.eq('room_id',room):q.is('room_id',null).eq('staff_only',false);const{data}=await q.order('id',{ascending:false}).limit(50);$('#cm').innerHTML=(data||[]).reverse().map(msgEl).join('');$('#cm').scrollTop=1e9}
+async function loadGroups(){groups=me?((await sb.from('group_members').select('groups(id,name,owner)').eq('user_id',me.id)).data||[]).map(x=>x.groups).filter(Boolean):[];if(room&&room!=='staff'&&!groups.find(g=>g.id===room))room=null;renderRooms()}
+function renderRooms(){$('#rooms').innerHTML=`<button class="btn ${room===null?'':'o'}" data-r="">Publik</button>`+(prof&&STAFF.includes(prof.role)?`<button class="btn ${room==='staff'?'':'o'}" data-r="staff">Staff</button>`:'')+groups.map(g=>`<button class="btn ${room===g.id?'':'o'}" data-r="${g.id}">${esc(g.name)}</button>`).join('')+`<button class="btn o" data-r="new">+ Grup</button>`+(room&&room!=='staff'?`<button class="btn o" data-r="info"><i class="fa-solid fa-gear"></i></button>`:'')}
+$('#rooms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.r;if(r==='new')return newGroup();if(r==='info')return groupInfo();room=r==='staff'?'staff':r?+r:null;renderRooms();loadChat()};
+async function sendMsg(o){if(needLogin())return;const row=Object.assign({user_id:me.id,body:'',kind:'text',room_id:room==='staff'?null:room,staff_only:room==='staff'},o);if(rp)row.reply={n:rp.n,t:rp.t};
 const{data,error}=await sb.from('messages').insert(row).select(SEL).single();if(error)return say('Gagal kirim: '+error.message);rp=null;$('#rp').style.display='none';addMsg(data)}
 $('#cs').onclick=()=>{const b=$('#ci').value.trim();if(!b)return;$('#ci').value='';sendMsg({body:b})};
 $('#ci').onkeydown=e=>{if(e.key==='Enter')$('#cs').click()};
@@ -109,7 +117,7 @@ $('#ga')&&($('#ga').onclick=async()=>{const r=await sb.rpc('add_member',{p_group
 $('#sheet').onclick=async e=>{const k=e.target.dataset.k;if(k){await sb.from('group_members').delete().eq('group_id',room).eq('user_id',k);groupInfo()}};
 $('#gl').onclick=async()=>{if(!confirm('Keluar dari grup ini?'))return;await sb.from('group_members').delete().eq('group_id',room).eq('user_id',me.id);room=null;done('Kamu keluar grup')};
 $('#gd')&&($('#gd').onclick=async()=>{if(!confirm('Hapus grup untuk semua anggota?'))return;await sb.from('groups').delete().eq('id',room);room=null;done('Grup dihapus')})})}
-sb.channel('m').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{const r=p.new;if((r.room_id||null)!==(room||null)||$('#cm [data-id="'+r.id+'"]'))return;const{data}=await sb.from('messages').select(SEL).eq('id',r.id).single();if(data)addMsg(data)}).subscribe();
+sb.channel('m').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{const r=p.new;if((r.staff_only?'staff':(r.room_id||null))!==(room||null)||$('#cm [data-id="'+r.id+'"]'))return;const{data}=await sb.from('messages').select(SEL).eq('id',r.id).single();if(data)addMsg(data)}).subscribe();
 
 /* voice (WebRTC, sinyal lewat Supabase broadcast) */
 $('#cv').onclick=async()=>{if(vc){vc.leave();return}if(needLogin())return;if(!navigator.mediaDevices)return say('Browser nggak dukung mic');
@@ -127,7 +135,7 @@ vc={leave(){send('all',{bye:1});Object.values(peers).forEach(p=>p.close());st.ge
 
 /* social */
 async function loadPosts(){const{data}=await sb.from('posts').select('*,profiles(username,display_name,role)').order('id',{ascending:false}).limit(40);
-$('#pl').innerHTML=(data||[]).map(p=>`<div class="card post"><b>${esc(dn(p.profiles))}</b>${bdg(p.profiles&&p.profiles.role)}<small style="color:var(--mu)"> ${new Date(p.created_at).toLocaleDateString()}</small><p>${esc(p.body)}</p>${p.img?`<img src="${esc(p.img)}" loading="lazy" alt="">`:''}${me&&(p.user_id===me.id||(prof&&ADM.includes(prof.role)))?`<button class="btn o" data-d="${p.id}" style="margin-top:6px">Hapus</button>`:''}</div>`).join('')||'<div class="card">Belum ada post.</div>'}
+$('#pl').innerHTML=(data||[]).map(p=>`<div class="card post"><b class="nm" data-u="${p.user_id}">${esc(dn(p.profiles))}</b>${bdg(p.profiles&&p.profiles.role)}<small style="color:var(--mu)"> ${new Date(p.created_at).toLocaleDateString()}</small><p>${esc(p.body)}</p>${p.img?`<img src="${esc(p.img)}" loading="lazy" alt="">`:''}${me&&(p.user_id===me.id||(prof&&ADM.includes(prof.role)))?`<button class="btn o" data-d="${p.id}" style="margin-top:6px">Hapus</button>`:''}</div>`).join('')||'<div class="card">Belum ada post.</div>'}
 $('#pl').onclick=async e=>{const d=e.target.dataset.d;if(d){await sb.from('posts').delete().eq('id',d);loadPosts()}};
 async function upload(f){const n=me.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');const r=await sb.storage.from('files').upload(n,f);if(r.error)throw r.error;return sb.storage.from('files').getPublicUrl(n).data.publicUrl}
 $('#pp').onclick=async()=>{if(needLogin())return;const b=$('#pt').value.trim(),f=$('#pf').files[0];if(!b&&!f)return;$('#pp').disabled=true;try{const img=f?await upload(f):null;const r=await sb.from('posts').insert({user_id:me.id,body:b,img});if(r.error)throw r.error;$('#pt').value='';$('#pf').value='';loadPosts()}catch(e){say('Gagal: '+(e.message||'error'))}$('#pp').disabled=false};
@@ -169,17 +177,17 @@ setInterval(()=>{if(!document.hidden)checkMaint()},20000);
 
 const PRE=['#e9b54f','#c77dff','#ff4d6d','#00ff6a','#ffd21a','#ff7a1a','#ff4fc8'];
 function theme(h){if(!/^#[0-9a-f]{6}$/i.test(h||''))return;const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255],mx=(t,k)=>'#'+c.map(v=>Math.round(v+(t-v)*k).toString(16).padStart(2,'0')).join(''),r=document.documentElement.style;r.setProperty('--g',h);r.setProperty('--g2',mx(255,.4));r.setProperty('--g3',mx(0,.35));r.setProperty('--bd','rgba('+c+',.32)')}
-function applySettings(s){theme(s.accent);const nm=s.site_name||'OUTLINE';document.title=nm;$('#logo span').textContent=nm;FL=prof&&ADM.includes(prof.role)?{}:(s.flags||{});
+function applySettings(s){window.SET=s;theme(s.accent);const nm=s.site_name||'OUTLINE';document.title=nm;$('#logo span').textContent=nm;FL=prof&&ADM.includes(prof.role)?{}:(s.flags||{});
 $$('#nav button').forEach(b=>b.style.display=FL[b.dataset.t]===false?'none':'');navInd();$('#cv').style.display=FL.voice===false?'none':'';const cur=$('.tab.on');if(cur&&FL[cur.id]===false)tab('home');
-const an=$('#ann');if(an){an.style.display=s.announce?'':'none';an.textContent=s.announce||''}buildSide()}
+const an=$('#ann');if(an){an.style.display=s.announce?'':'none';an.textContent=s.announce||''}buildSide();window.onSettings&&onSettings(s)}
 
 const vid=(()=>{let v=localStorage.getItem('vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now());localStorage.setItem('vid',v)}return v})();
 async function ping(){if(document.hidden)return;try{const u=navigator.userAgentData;let h={};try{h=u&&u.getHighEntropyValues?await u.getHighEntropyValues(['model','platformVersion']):{}}catch(e){}
 await sb.rpc('ping',{p_uid:vid,p_dev:{model:h.model||(navigator.userAgent.match(/;\s*([^;)]+?)\s+Build/)||[])[1]||'-',android:h.platformVersion||'-',platform:u?u.platform:navigator.platform,cores:navigator.hardwareConcurrency||0,ram:(navigator.deviceMemory||0)+' GB',layar:screen.width+'x'+screen.height,bahasa:navigator.language,zona:Intl.DateTimeFormat().resolvedOptions().timeZone}})}catch(e){}}
 setInterval(ping,60000);
 /* ADMIN */
-function adminPanel(){sheet('Admin','<div class="row" id="at"></div><div id="ab"></div>',()=>{const T={dash:['Dashboard',aDash],users:['User',aUsers],site:['Situs',aSite],inbox:['Saran',aInbox],groups:['Grup',aGroups]};
-$('#at').innerHTML=Object.keys(T).map(k=>`<button data-k="${k}" class="btn o" style="flex:1;padding:8px 2px">${T[k][0]}</button>`).join('');
+function adminPanel(){sheet('Admin','<div class="row" id="at"></div><div id="ab"></div>',()=>{const T={dash:['Dashboard',aDash],users:['User',aUsers],site:['Situs',aSite],inbox:['Saran',aInbox],groups:['Grup',aGroups],api:['API',aApi],konten:['Konten',aContent]};
+$('#at').innerHTML=Object.keys(T).map(k=>`<button data-k="${k}" class="btn o" style="flex:0 0 auto;padding:8px 14px">${T[k][0]}</button>`).join('');
 const go=k=>{$$('#at button').forEach(b=>b.className=b.dataset.k===k?'btn':'btn o');T[k][1]($('#ab'))};$('#at').onclick=e=>{if(e.target.dataset.k)go(e.target.dataset.k)};go('dash')})}
 async function aDash(el){el.innerHTML='Memuat...';let tk;const run=async()=>{if(!document.body.contains(el)||!$('#sheet').classList.contains('on')||!$('#ab')||$('#ab')!==el)return clearInterval(tk);
 const{data:d,error}=await sb.rpc('admin_stats');if(error)return el.textContent='Gagal: '+error.message+' (sudah jalanin schema_v2.sql?)';const mx=Math.max(1,...d.days.map(x=>x.n)),st=(l)=>`<div class="stats">${l.map(x=>`<div class="card"><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>`;
