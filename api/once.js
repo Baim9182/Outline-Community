@@ -1,10 +1,11 @@
+const E=require('./_env');
 module.exports=async(req,res)=>{
  if(req.method!=='POST')return res.status(405).end();
- const S=process.env.SUPABASE_URL,K=process.env.SUPABASE_SERVICE_KEY,tok=(req.headers.authorization||'').slice(7),id=parseInt(req.body&&req.body.id);
+ const S=E.S,K=E.K,tok=(req.headers.authorization||'').slice(7),id=parseInt(req.body&&req.body.id);
  const H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'};
  if(!id)return res.status(400).json({error:'Bad request'});
  try{
-  const u=await fetch(S+'/auth/v1/user',{headers:{apikey:process.env.SUPABASE_ANON_KEY,Authorization:'Bearer '+tok}}).then(r=>r.ok?r.json():null);
+  const u=await fetch(S+'/auth/v1/user',{headers:{apikey:E.A,Authorization:'Bearer '+tok}}).then(r=>r.ok?r.json():null);
   if(!u)return res.status(401).json({error:'Login dulu'});
   const m=(await fetch(S+'/rest/v1/messages?id=eq.'+id+'&select=id,user_id,room_id,once,media_url,kind',{headers:H}).then(r=>r.json()))[0];
   if(!m||!m.once)return res.status(404).json({error:'Media nggak ada'});
