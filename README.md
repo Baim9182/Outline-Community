@@ -1,31 +1,23 @@
-# OUTLINE: panduan pasang (dari HP)
+# OUTLINE v1.4: panduan pasang (dari HP)
 
-## A. Database (sekali saja)
-1. supabase.com, buat project baru.
-2. Authentication > Providers > Email: matikan "Confirm email".
-3. SQL Editor > New query > tempel SELURUH isi `schema_all.sql` > Run.
-   (Kalau project ini sudah pernah menjalankan schema.sql lama, jangan pakai schema_all.sql. Jalankan hanya file yang belum: schema_v2.sql, schema_v3.sql, schema_v4.sql, berurutan.)
-4. Project Settings > API: catat Project URL, anon key, dan service_role key.
+## A. Database
+- Project baru: SQL Editor, tempel SELURUH `schema_all.sql`, Run.
+- Sudah pernah menjalankan versi lama? Jalankan saja `schema_update.sql` (aman diulang). Isinya perbaikan daftar akun, Social ala X, VIP, grup admin, marketplace share, story, notifikasi, leaderboard.
+- Supabase, Authentication, Sign In / Providers, Email: matikan "Confirm email".
 
-## B. Upload ke GitHub lalu Vercel
-1. Upload seluruh isi folder ini (termasuk folder `api`, `css`, `js`) ke repo GitHub.
-2. Vercel > Add New Project > pilih repo > Deploy.
-3. Vercel > Settings > Environment Variables (centang Production), isi:
-   - SUPABASE_URL
-   - SUPABASE_ANON_KEY
-   - SUPABASE_SERVICE_KEY
-   - minimal satu key AI: GROQ_API_KEY atau GEMINI_API_KEY atau OPENROUTER_API_KEY (OPENAI_API_KEY opsional)
-   - DISCORD_WEBHOOK_URL (opsional, saran/bug otomatis ke Discord)
-4. Deployments > Redeploy (WAJIB setelah mengubah variabel).
-Catatan: file `.env` di GitHub TIDAK dibaca Vercel. Isi lewat Settings.
-Kalau web menampilkan banner merah, banner itu menunjukkan variabel mana yang belum terbaca, dan ada kolom untuk menempel URL dan anon key langsung.
+## B. Vercel
+Settings, Environment Variables (centang Production):
+SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, minimal satu key AI (GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY).
+Opsional: DISCORD_WEBHOOK_URL (saran/laporan ke Discord), BYPASS_API_URL (layanan bypass untuk Linkvertise dkk, tulis alamat API dengan {url}).
+Setelah mengubah variabel: Deployments, Redeploy. File .env di GitHub tidak dibaca Vercel.
 
-## C. Jadikan akun lu founder utama
-1. Buka web, tab Profil, Daftar dengan username lu (huruf kecil).
-2. SQL Editor, jalankan:
-   update profiles set role='founder', is_primary=true where username='USERNAME_LU';
-3. Refresh web. Menu Admin muncul di sidebar.
+## C. Founder utama
+Daftar di web, lalu SQL Editor:
+update profiles set role='founder', is_primary=true where username='USERNAME_LU';
 
 ## D. Setelah online
-Admin > API > "Cek semua API" > "Sembunyikan yang mati". Tool yang API-nya mati otomatis nggak tampil.
-Admin > Situs / Konten untuk ubah nama web, warna, fitur on/off, changelog, donasi, developer tanpa edit kode.
+- Admin, API, "Cek semua API", "Sembunyikan yang mati".
+- Admin, Konten: changelog, donasi, developer, link WhatsApp/TikTok/dll (tampil di sidebar).
+- Admin, Info: kirim pemberitahuan ke semua user (muncul sebagai notifikasi/popup).
+- Admin, User: atur role (user, vip, staff, admin, developer, founder), ban/unban.
+- Tool Gambar ke SVG dan SVG ke XML khusus VIP, admin, staff.
