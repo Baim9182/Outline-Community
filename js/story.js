@@ -1,0 +1,34 @@
+/* OUTLINE Story 24 jam ala X/IG */
+(function(){
+try{if(typeof sb==='undefined'||!$('#social'))return}catch(x){return}
+const BG=['linear-gradient(135deg,#0e5870,#e9b54f)','linear-gradient(135deg,#2a1450,#ff7a1a)','linear-gradient(135deg,#052a42,#4fc3f7)','linear-gradient(135deg,#3a0f2a,#ff4d6d)','linear-gradient(135deg,#0b3a2a,#66e08a)','linear-gradient(135deg,#1a1a3a,#c77dff)'];
+let G=[],seen=new Set(),cur=null,tm=0;
+const ago=d=>{const m=Math.floor((Date.now()-new Date(d))/60000);return m<1?'baru':m<60?m+'m':Math.floor(m/60)+'j'};
+const av=(p,s)=>/^https:\/\//.test((p||{}).avatar||'')?`<span class="av ${s||''}" style="background:url('${p.avatar.replace(/["'()\\]/g,'')}') center/cover;font-size:0"></span>`:`<span class="av ${s||''}">${esc(dn(p)[0].toUpperCase())}</span>`;
+async function load(){const since=new Date(Date.now()-864e5).toISOString(),{data,error}=await sb.from('stories').select('id,user_id,kind,media_url,body,bg,created_at,profiles(username,display_name,avatar)').gte('created_at',since).order('id',{ascending:true});if(error){G=[];draw();return}
+const ids=(data||[]).map(s=>s.id);seen=new Set();if(me&&ids.length){const r=await sb.from('story_views').select('story_id').eq('user_id',me.id).in('story_id',ids);(r.data||[]).forEach(x=>seen.add(x.story_id))}
+const m={};(data||[]).forEach(s=>{(m[s.user_id]=m[s.user_id]||{uid:s.user_id,p:s.profiles,items:[]}).items.push(s)});G=Object.values(m);
+G.forEach(g=>g.unseen=g.items.some(i=>!seen.has(i.id)));G.sort((a,b)=>(me&&a.uid===me.id?-1:me&&b.uid===me.id?1:0)||(b.unseen-a.unseen));draw()}
+function draw(){let el=$('#sty');if(!el){$('#social').insertAdjacentHTML('afterbegin','<div class="stories" id="sty"></div>');el=$('#sty');el.onclick=e=>{const a=e.target.closest('[data-add]'),g=e.target.closest('[data-g]');if(a)return add();if(g)view(+g.dataset.g,0)}}
+const mine=me&&G.find(g=>g.uid===me.id);
+el.innerHTML=`<button class="sti" data-add="1"><span class="stp">${me&&prof?av(prof):'<span class="av"><i class="fa-solid fa-user"></i></span>'}<span class="stplus"><i class="fa-solid fa-plus"></i></span></span><small>Story kamu</small></button>`+G.filter(g=>!(me&&g.uid===me.id)).map((g,i)=>`<button class="sti" data-g="${G.indexOf(g)}"><span class="stp ${g.unseen?'new':'old'}">${av(g.p)}</span><small>${esc(dn(g.p).slice(0,10))}</small></button>`).join('')+(mine?`<button class="sti" data-g="${G.indexOf(mine)}"><span class="stp ${mine.unseen?'new':'old'}">${av(mine.p)}</span><small>Lihat milikmu</small></button>`:'')}
+function close(){clearTimeout(tm);const v=$('.stv');if(v)v.remove();cur=null;load()}
+function view(gi,ii){const g=G[gi];if(!g)return close();cur={gi,ii};clearTimeout(tm);const s=g.items[ii];if(!s){return view(gi+1,0)}
+let v=$('.stv');if(!v){v=document.createElement('div');v.className='stv';document.body.appendChild(v)}
+const own=me&&s.user_id===me.id,dur=s.kind==='video'?0:5000;
+v.innerHTML=`<div class="stb">${g.items.map((x,k)=>`<i class="${k<ii?'d':k===ii?'a':''}"><b style="${k===ii&&dur?'animation-duration:'+dur+'ms':''}"></b></i>`).join('')}</div><div class="sth">${av(g.p,'s')}<div><b>${esc(dn(g.p))}</b><small>${ago(s.created_at)}</small></div><span style="flex:1"></span>${own?`<button class="ib sm" id="sv_v" aria-label="Dilihat"><i class="fa-solid fa-eye"></i> <span id="sv_n">-</span></button><button class="ib sm" id="sv_x" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button>`:''}<button class="ib sm" id="sv_c" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div><div class="stc" style="${s.kind==='text'?'background:'+BG[(s.bg||0)%BG.length]:''}">${s.kind==='image'?`<img src="${esc(s.media_url)}" alt="">`:s.kind==='video'?`<video src="${esc(s.media_url)}" autoplay playsinline></video>`:`<p>${esc(s.body||'')}</p>`}</div>${s.kind!=='text'&&s.body?`<div class="stcap">${esc(s.body)}</div>`:''}<div class="stz l"></div><div class="stz r"></div>`;
+const nx=()=>view(gi,ii+1),pv=()=>ii>0?view(gi,ii-1):view(gi>0?gi-1:0,0);
+v.querySelector('.stz.r').onclick=nx;v.querySelector('.stz.l').onclick=pv;v.querySelector('#sv_c').onclick=close;
+if(s.kind==='video'){const vd=v.querySelector('video');vd.onended=nx;vd.onloadedmetadata=()=>{const b=v.querySelector('.stb i.a b');if(b)b.style.animationDuration=(vd.duration*1000)+'ms'}}else tm=setTimeout(nx,dur);
+if(me&&!seen.has(s.id)){seen.add(s.id);sb.from('story_views').insert({story_id:s.id,user_id:me.id})}
+if(own){sb.from('story_views').select('*',{count:'exact',head:true}).eq('story_id',s.id).then(r=>{const n=$('#sv_n');if(n)n.textContent=r.count||0});$('#sv_x').onclick=async()=>{if(!confirm('Hapus story ini?'))return;await sb.from('stories').delete().eq('id',s.id);say('Dihapus');close()}}}
+function add(){if(needLogin())return;let kind='media',bg=0,f=null;
+sheet('Story baru',`<div class="seg" id="sa_m"><button data-m="media" class="on">Foto / Video</button><button data-m="text">Teks</button><i class="sg"></i></div><div class="card" id="sa_b"></div><button class="btn" id="sa_g" style="width:100%">Bagikan story</button>`,()=>{
+const paint=()=>{const b=$('#sa_b');if(kind==='media'){b.innerHTML='<div id="sa_d"></div><input id="sa_c" maxlength="150" placeholder="Keterangan (opsional)" style="margin-top:10px">';f=window.dropZone($('#sa_d'),{accept:'image/*,video/*',icon:'fa-image',label:'Pilih foto atau video',hint:'Tampil 24 jam'})}else{b.innerHTML=`<div class="stt" id="sa_p" style="background:${BG[bg]}"><textarea id="sa_t" maxlength="200" placeholder="Tulis sesuatu..."></textarea></div><div class="gdots" style="margin-top:10px">${BG.map((g,i)=>`<button class="gd ${i===bg?'on':''}" data-g="${i}" style="background:${g}"></button>`).join('')}</div>`}};
+$('#sa_m').onclick=e=>{const x=e.target.closest('[data-m]');if(!x)return;kind=x.dataset.m;$$('#sa_m button').forEach(q=>q.classList.toggle('on',q===x));$('#sa_m .sg').style.transform='translateX('+(kind==='media'?0:100)+'%)';paint()};
+$('#sa_b').onclick=e=>{const g=e.target.closest('[data-g]');if(g){bg=+g.dataset.g;$('#sa_p').style.background=BG[bg];$$('#sa_b .gd').forEach(x=>x.classList.toggle('on',x===g))}};paint();
+$('#sa_g').onclick=async()=>{$('#sa_g').disabled=true;try{let row={user_id:me.id,kind:'text',bg};if(kind==='media'){const fl=f.files[0];if(!fl)throw new Error('Pilih foto atau video dulu');row.kind=fl.type.startsWith('video/')?'video':'image';row.media_url=await upMedia(fl,false);row.body=$('#sa_c').value.trim()||null}else{row.body=$('#sa_t').value.trim();if(!row.body)throw new Error('Tulis teks dulu')}const r=await sb.from('stories').insert(row);if(r.error)throw r.error;$('#sheet').classList.remove('on');say('Story dibagikan');load()}catch(e){say('Gagal: '+(e.message||'error'))}$('#sa_g').disabled=false}})}
+const _lm=loadMe;loadMe=async function(){await _lm();load()};
+const _tab=tab;tab=function(t){_tab(t);if(t==='social')load()};
+draw();load();
+})();
