@@ -19,7 +19,7 @@ module.exports=async(req,res)=>{
    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+E.clean(process.env[k])},body:JSON.stringify({model,messages})});
    if(r.status===429||r.status>=500||r.status===401||r.status===402)continue;
    const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message.content;
-   if(t)return res.json({text:t,model});
+   if(t){fetch(E.S+'/rest/v1/rpc/bump_ai',{method:'POST',headers:{apikey:E.K,Authorization:'Bearer '+E.K,'Content-Type':'application/json'},body:JSON.stringify({p_uid:u.id})}).catch(()=>{});return res.json({text:t,model})}
   }
   res.status(503).json({error:'Semua provider AI lagi limit atau key belum diisi'});
  }catch(e){res.status(500).json({error:'Server error'})}
